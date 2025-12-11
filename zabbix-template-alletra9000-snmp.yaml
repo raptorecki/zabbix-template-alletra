@@ -1,0 +1,2162 @@
+zabbix_export:
+  version: '6.0'
+  date: '2025-12-09T14:00:00Z'
+  groups:
+    - uuid: 7df96b18c2304a4598444bc3e07a5e1e
+      name: 'Templates/Storage'
+  templates:
+    - uuid: 3a7f2c1e8b4d4f6a9c2e5d8a1b3f7e9c
+      template: 'HPE Alletra 9000 Storage SNMP'
+      name: 'HPE Alletra 9000 Storage SNMP'
+      description: |
+        Comprehensive monitoring template for HPE Alletra 9000 series storage arrays.
+
+        Monitors:
+        - System information (uptime, description, location, contact)
+        - Network interfaces (status, traffic, errors, discards)
+        - IP address configuration
+        - TCP/UDP connection statistics
+        - ICMP statistics
+        - SNMP statistics
+
+        Requires SNMP v2c access to standard MIB-2 (1.3.6.1.2.1) and HPE enterprise tree (1.3.6.1.4.1.12925)
+
+        Author: Generated for HPE Alletra 9000 monitoring
+        Version: 1.0.0
+      groups:
+        - name: 'Templates/Storage'
+      items:
+        - uuid: 4b2e8d3a5c1f4a7b8e9d2f6a3c7b1e4d
+          name: 'System Description'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.1.0
+          key: 'system.descr'
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: CHAR
+          description: 'Full system description including model, serial number, and OS version'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          tags:
+            - tag: component
+              value: system
+        - uuid: 5c3f9e4b6d2a4b8c9f1e3a7c4d8b2e5f
+          name: 'System Object ID'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.2.0
+          key: 'system.objectid'
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: CHAR
+          description: 'System object identifier (HPE Alletra: 1.3.6.1.4.1.12925.1)'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          tags:
+            - tag: component
+              value: system
+        - uuid: 5c37917adbe049f3bbe930a2182cf505
+          name: 'System Uptime'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.3.0
+          key: 'system.uptime'
+          delay: 5m
+          history: 30d
+          trends: 90d
+          value_type: FLOAT
+          units: uptime
+          description: 'System uptime in timeticks'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '0.01'
+          tags:
+            - tag: component
+              value: system
+          triggers:
+            - uuid: 2bb0ebbab2d14568b2ab2d4defcad94a
+              expression: 'last(/HPE Alletra 9000 Storage SNMP/system.uptime)<10m'
+              name: 'HPE Alletra has been rebooted'
+              priority: WARNING
+              description: 'Storage array uptime is less than 10 minutes, indicating a recent reboot'
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: availability
+        - uuid: b8767eb8cfc947f389bca24e53dea9ed
+          name: 'System Contact'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.4.0
+          key: 'system.contact'
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: CHAR
+          description: 'Contact information for the system administrator'
+          inventory_link: CONTACT
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          tags:
+            - tag: component
+              value: system
+        - uuid: 975fbcfbc70f4dbd89f3df6617a691a3
+          name: 'System Name'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.5.0
+          key: 'system.name'
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: CHAR
+          description: 'System hostname'
+          inventory_link: NAME
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          tags:
+            - tag: component
+              value: system
+        - uuid: 60de01e667f440fa94fe0accbf0dfaff
+          name: 'System Location'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.6.0
+          key: 'system.location'
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: CHAR
+          description: 'Physical location of the storage array'
+          inventory_link: LOCATION
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          tags:
+            - tag: component
+              value: system
+        - uuid: 39fae31088a641cfba267d2d4ec4eeff
+          name: 'Number of Network Interfaces'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.2.1.0
+          key: 'net.if.total'
+          delay: 1h
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of network interfaces'
+          tags:
+            - tag: component
+              value: network
+        - uuid: 4741525dfa0049c19f5dd6e39803c9bd
+          name: 'ICMP In Messages'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.1.0
+          key: 'icmp.in.msgs'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of ICMP messages received'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: c9bd21cbc48247a0be608d937238aac8
+          name: 'ICMP In Errors'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.2.0
+          key: 'icmp.in.errors'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP messages with errors received'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 4e2b8a3d5f1c4d6e8b9f2c4a7d1e3b6c
+          name: 'ICMP Out Messages'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.14.0
+          key: 'icmp.out.msgs'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of ICMP messages sent'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 5f3c9b4e6a2d4e7f9c1a3d5b8e2f4a7c
+          name: 'ICMP Out Errors'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.15.0
+          key: 'icmp.out.errors'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP messages with errors sent'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 62e0897b8cbb49428de04e718a81195a
+          name: 'TCP Active Opens'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.6.5.0
+          key: 'tcp.active.opens'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of times TCP connections have made a direct transition to the SYN-SENT state from the CLOSED state'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: tcp
+        - uuid: ea60224ce60a4fd984a29ee5da00e825
+          name: 'TCP Passive Opens'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.6.6.0
+          key: 'tcp.passive.opens'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of times TCP connections have made a direct transition to the SYN-RCVD state from the LISTEN state'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: tcp
+        - uuid: d3fd61fb0c934d1999ec350e253bd146
+          name: 'TCP Current Established Connections'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.6.9.0
+          key: 'tcp.curr.estab'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Current number of TCP connections in ESTABLISHED state'
+          tags:
+            - tag: component
+              value: tcp
+        - uuid: b80b2ee265064bfe92dd173c1bd807ff
+          name: 'TCP Segments Received'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.6.10.0
+          key: 'tcp.in.segs'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of TCP segments received'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: tcp
+        - uuid: db988af0479d4f028af18dbe5de2c865
+          name: 'TCP Segments Sent'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.6.11.0
+          key: 'tcp.out.segs'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of TCP segments sent'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: tcp
+        - uuid: a3336faa5d234aef9298897ec9e79cf1
+          name: 'TCP Retransmitted Segments'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.6.12.0
+          key: 'tcp.retrans.segs'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of TCP segments retransmitted'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: tcp
+          triggers:
+            - uuid: 85a7caf7f93f4b8788f1cbf9628882f4
+              expression: 'avg(/HPE Alletra 9000 Storage SNMP/tcp.retrans.segs,5m)>{$TCP.RETRANS.WARN}'
+              name: 'High TCP retransmission rate'
+              priority: WARNING
+              description: 'High rate of TCP segment retransmissions detected, may indicate network issues'
+              tags:
+                - tag: scope
+                  value: performance
+        - uuid: c7ba759dc9d04bb48d77517091ccbf33
+          name: 'UDP Datagrams Received'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.7.1.0
+          key: 'udp.in.datagrams'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of UDP datagrams received'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: udp
+        - uuid: 4b2e8d3f5c1a4a6b8e9c2f7d4b3a1e5d
+          name: 'UDP Datagrams Sent'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.7.4.0
+          key: 'udp.out.datagrams'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of UDP datagrams sent'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: udp
+        - uuid: 5c3f9e4a6d2b4b7c9f1d3a8e5c2b4d6f
+          name: 'UDP Input Errors'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.7.3.0
+          key: 'udp.in.errors'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of received UDP datagrams that could not be delivered'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: udp
+        - uuid: 1e794d20677c48459f26d6ce626f7abd
+          name: 'SNMP Packets Received'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.11.1.0
+          key: 'snmp.in.pkts'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of SNMP messages delivered to the SNMP entity'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: snmp
+        - uuid: e7ba73e646d54a5088e6b9913a1ac571
+          name: 'SNMP Bad Community Names'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.11.4.0
+          key: 'snmp.in.badcommunitynames'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of SNMP messages with unknown community names'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: snmp
+          triggers:
+            - uuid: f98eb6566f9e4a068f8045ab408f7eaa
+              expression: 'avg(/HPE Alletra 9000 Storage SNMP/snmp.in.badcommunitynames,5m)>{$SNMP.BADCOMMUNITY.WARN}'
+              name: 'SNMP authentication failures'
+              priority: WARNING
+              description: 'Multiple SNMP requests with incorrect community strings detected'
+              tags:
+                - tag: scope
+                  value: security
+        - uuid: 0f0fb000aa6741e680ded7d47d06fbed
+          name: 'TCP Connection Attempt Failures'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.6.7.0
+          key: 'tcp.attempt.fails'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of times TCP connections have made a direct transition to the CLOSED state from the SYN-SENT or SYN-RCVD states'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: tcp
+        - uuid: 6eae877781014d78ac58f3a34f81a12c
+          name: 'TCP Established Connection Resets'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.6.8.0
+          key: 'tcp.estab.resets'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of times TCP connections have made a direct transition to the CLOSED state from the ESTABLISHED state'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: tcp
+          triggers:
+            - uuid: 93d819c27bcb4d3ba672ade2b584bceb
+              expression: 'avg(/HPE Alletra 9000 Storage SNMP/tcp.estab.resets,5m)>{$TCP.ESTAB.RESETS.WARN}'
+              name: 'High TCP established connection reset rate'
+              priority: WARNING
+              description: 'High rate of established TCP connections being reset, may indicate connection stability issues'
+              tags:
+                - tag: scope
+                  value: performance
+        - uuid: 61616792a9fe4f97a52455c407c68fb2
+          name: 'TCP Input Errors'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.6.14.0
+          key: 'tcp.in.errs'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of segments received in error'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: tcp
+          triggers:
+            - uuid: 188c37654c2a4ba5b4955fc422ab0d0d
+              expression: 'avg(/HPE Alletra 9000 Storage SNMP/tcp.in.errs,5m)>{$TCP.ERRORS.WARN}'
+              name: 'High TCP input error rate'
+              priority: WARNING
+              description: 'High rate of TCP segments received with errors'
+              tags:
+                - tag: scope
+                  value: performance
+        - uuid: f643ca71420f4361ac03b8338657153e
+          name: 'TCP Output Resets'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.6.15.0
+          key: 'tcp.out.rsts'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of TCP segments sent containing the RST flag'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: tcp
+        - uuid: aed300125382441dafbcdce53c470f59
+          name: 'IP Packets Received'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.3.0
+          key: 'ip.in.receives'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of input datagrams received from interfaces'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+        - uuid: d18df7e35bbf431a86c28724f5736705
+          name: 'IP Input Header Errors'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.4.0
+          key: 'ip.in.hdrerrors'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of input datagrams discarded due to errors in IP headers'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+          triggers:
+            - uuid: c734141a249645fa9b49493588ac652e
+              expression: 'avg(/HPE Alletra 9000 Storage SNMP/ip.in.hdrerrors,5m)>{$IP.ERRORS.WARN}'
+              name: 'High IP header error rate'
+              priority: WARNING
+              description: 'High rate of IP packets with header errors detected'
+              tags:
+                - tag: scope
+                  value: performance
+        - uuid: 7f5b2ef9f23b438280d20c61c398fe25
+          name: 'IP Input Address Errors'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.5.0
+          key: 'ip.in.addrerrors'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of input datagrams discarded because IP address was not valid'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+          triggers:
+            - uuid: ec4bbf78ca0047d19e48cd99b2ec5a11
+              expression: 'avg(/HPE Alletra 9000 Storage SNMP/ip.in.addrerrors,5m)>{$IP.ERRORS.WARN}'
+              name: 'High IP address error rate'
+              priority: WARNING
+              description: 'High rate of IP packets with invalid addresses'
+              tags:
+                - tag: scope
+                  value: performance
+        - uuid: 45babaecdb894856afe686ef4a4544ff
+          name: 'IP Forwarded Datagrams'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.6.0
+          key: 'ip.forw.datagrams'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of input datagrams for which this entity was not their final destination'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+        - uuid: 0067aa5460534568a5196b2d0284854c
+          name: 'IP Unknown Protocols'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.7.0
+          key: 'ip.in.unknownprotos'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of locally-addressed datagrams discarded due to unknown protocol'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+        - uuid: ac299dd37468471e8155d104dc9a144b
+          name: 'IP Input Discards'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.8.0
+          key: 'ip.in.discards'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of input IP datagrams discarded'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+        - uuid: 4fabc7774f774c7da41090ed3425b032
+          name: 'IP Input Delivers'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.9.0
+          key: 'ip.in.delivers'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of input datagrams successfully delivered to IP user-protocols'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+        - uuid: 436f93d350f341c6bbd1d04f99da5628
+          name: 'IP Output Requests'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.10.0
+          key: 'ip.out.requests'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of IP datagrams supplied to IP for transmission'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+        - uuid: 75fcebe475394720b257f8b2d86c4631
+          name: 'IP Output Discards'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.11.0
+          key: 'ip.out.discards'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of output IP datagrams discarded'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+        - uuid: 227129728cca4b278ceb7deb5991cfda
+          name: 'IP Output No Routes'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.12.0
+          key: 'ip.out.noroutes'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of IP datagrams discarded because no route could be found'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+        - uuid: c6861cbe0a7445558ba1cb15cd9481a1
+          name: 'IP Reassembly Requests'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.14.0
+          key: 'ip.reasm.reqds'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of IP fragments received which needed to be reassembled'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+        - uuid: 9d677c9d5cca493293780f02bab6b88d
+          name: 'IP Reassembly Successes'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.15.0
+          key: 'ip.reasm.oks'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of IP datagrams successfully reassembled'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+        - uuid: 229544df37564746aae95fb468c9a269
+          name: 'IP Reassembly Failures'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.16.0
+          key: 'ip.reasm.fails'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of failures detected by the IP reassembly algorithm'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+        - uuid: 3cdf8efabca34581952a815571279d6e
+          name: 'IP Fragmentation Successes'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.17.0
+          key: 'ip.frag.oks'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of IP datagrams successfully fragmented'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+        - uuid: 0829dce17741401fbf7b50a4efb5a851
+          name: 'IP Fragmentation Failures'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.18.0
+          key: 'ip.frag.fails'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of IP datagrams discarded because fragmentation was needed but not permitted'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+          triggers:
+            - uuid: 16fbd2bed2ac4c8c8280b257d9550976
+              expression: 'avg(/HPE Alletra 9000 Storage SNMP/ip.frag.fails,5m)>0'
+              name: 'IP fragmentation failures detected'
+              priority: WARNING
+              description: 'IP packets are being discarded because fragmentation was needed but not permitted'
+              tags:
+                - tag: scope
+                  value: performance
+        - uuid: cbfdc7fc2d7f41b2a77c505e16b9ef4d
+          name: 'IP Fragments Created'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.19.0
+          key: 'ip.frag.creates'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of IP datagram fragments generated by fragmentation'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+        - uuid: dbf8f07c4c024ae489dff138cb733a49
+          name: 'IP Routing Discards'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.4.23.0
+          key: 'ip.routing.discards'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of routing entries discarded'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: ip
+        - uuid: fd5a2af0a2714995844f5377aa4d743c
+          name: 'ICMP In Destination Unreachables'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.3.0
+          key: 'icmp.in.destunreachs'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Destination Unreachable messages received'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 76dbd4225c4f477395db255a0324e02d
+          name: 'ICMP In Time Exceeded'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.4.0
+          key: 'icmp.in.timeexcds'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Time Exceeded messages received'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 9f4366359b07402ba56e96493122dd4b
+          name: 'ICMP In Parameter Problems'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.5.0
+          key: 'icmp.in.parmprobs'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Parameter Problem messages received'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 1602902e1759412694d05bbd73967f02
+          name: 'ICMP In Source Quenches'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.6.0
+          key: 'icmp.in.srcquenchs'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Source Quench messages received'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: b3636d137d9e42caa4a55addbb26324e
+          name: 'ICMP In Redirects'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.7.0
+          key: 'icmp.in.redirects'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Redirect messages received'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: f8d705f514db47eabffcceefe24b0542
+          name: 'ICMP In Echo Requests'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.8.0
+          key: 'icmp.in.echos'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Echo (request) messages received'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 641bb94f5223447d8e0b9f3bd3417948
+          name: 'ICMP In Echo Replies'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.9.0
+          key: 'icmp.in.echoreps'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Echo Reply messages received'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 297f724fa5d54927a8c25e72f0d89804
+          name: 'ICMP Out Destination Unreachables'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.16.0
+          key: 'icmp.out.destunreachs'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Destination Unreachable messages sent'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 4a1f4c08c0e9407ea9349e39093847e7
+          name: 'ICMP Out Time Exceeded'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.17.0
+          key: 'icmp.out.timeexcds'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Time Exceeded messages sent'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 3fe342d8b53a4093ba8b26a00237df73
+          name: 'ICMP Out Parameter Problems'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.18.0
+          key: 'icmp.out.parmprobs'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Parameter Problem messages sent'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: c0e01fcddd664a2c833f2e11cca11688
+          name: 'ICMP Out Echo Requests'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.21.0
+          key: 'icmp.out.echos'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Echo (request) messages sent'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 9f7af08817be4f0a9bf0f4d05e149943
+          name: 'ICMP Out Echo Replies'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.22.0
+          key: 'icmp.out.echoreps'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Echo Reply messages sent'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 3db7b0c53a1840ee944b295e0e0bce46
+          name: 'UDP No Ports'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.7.2.0
+          key: 'udp.no.ports'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of received UDP datagrams for which there was no application at the destination port'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: udp
+          triggers:
+            - uuid: 0e943c56590a4bd285960e47d4dd3059
+              expression: 'avg(/HPE Alletra 9000 Storage SNMP/udp.no.ports,5m)>{$UDP.NOPORTS.WARN}'
+              name: 'High UDP no port error rate'
+              priority: INFO
+              description: 'High rate of UDP packets received for ports with no listener'
+              tags:
+                - tag: scope
+                  value: performance
+        - uuid: f1a7e846220c481dad06177c0604b041
+          name: 'SNMP Bad Versions'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.11.3.0
+          key: 'snmp.in.badversions'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of SNMP messages with an unsupported SNMP version'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: snmp
+        - uuid: 43020af66eb64f83b8839ca81cb1b9af
+          name: 'SNMP Bad Community Uses'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.11.5.0
+          key: 'snmp.in.badcommunityuses'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of SNMP messages with correct community name but wrong operation'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: snmp
+        - uuid: c69fe53e8d8f428390bf325d3bddc557
+          name: 'SNMP ASN Parse Errors'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.11.6.0
+          key: 'snmp.in.asnparseerrs'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Total number of ASN.1 or BER errors encountered'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: snmp
+        - uuid: 6d628687a78a4b58ae6641d0a5637630
+          name: 'ICMP In Timestamps'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.10.0
+          key: 'icmp.in.timestamps'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Timestamp (request) messages received'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 525456ae2b4d4d6491e6cb1a8392d40e
+          name: 'ICMP In Timestamp Replies'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.11.0
+          key: 'icmp.in.timestampreps'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Timestamp Reply messages received'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 8e185b82c07f40809dabe64df552a031
+          name: 'ICMP In Address Masks'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.12.0
+          key: 'icmp.in.addrmasks'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Address Mask Request messages received'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 72d39185f8da481eb57d12b07b628a0e
+          name: 'ICMP In Address Mask Replies'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.13.0
+          key: 'icmp.in.addrmaskreps'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Address Mask Reply messages received'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 4cc2c5c453334b20a21177c59ab2f7b5
+          name: 'ICMP Out Source Quenches'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.19.0
+          key: 'icmp.out.srcquenchs'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Source Quench messages sent'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: c28920045426436b8d1f953e333153f6
+          name: 'ICMP Out Redirects'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.20.0
+          key: 'icmp.out.redirects'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Redirect messages sent'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 3efbd145986444839dfd90cd96287cba
+          name: 'ICMP Out Timestamps'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.23.0
+          key: 'icmp.out.timestamps'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Timestamp (request) messages sent'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 1b8aadc40a5d475ca8f183fce14a6b80
+          name: 'ICMP Out Timestamp Replies'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.24.0
+          key: 'icmp.out.timestampreps'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Timestamp Reply messages sent'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 8711113a9d4d40c2ae534f0a28ce7e4f
+          name: 'ICMP Out Address Masks'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.25.0
+          key: 'icmp.out.addrmasks'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Address Mask Request messages sent'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+        - uuid: 9d4869bc994746f48622b0e6b02aa7c0
+          name: 'ICMP Out Address Mask Replies'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.5.26.0
+          key: 'icmp.out.addrmaskreps'
+          delay: 5m
+          history: 7d
+          trends: 30d
+          value_type: UNSIGNED
+          description: 'Number of ICMP Address Mask Reply messages sent'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+              parameters:
+                - ''
+          tags:
+            - tag: component
+              value: icmp
+      discovery_rules:
+        - uuid: 2b4bc3e1eb3e409485ba9571476dd812
+          name: 'Network Interface Discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#IFOPERSTATUS},1.3.6.1.2.1.2.2.1.8,{#IFADMINSTATUS},1.3.6.1.2.1.2.2.1.7,{#IFNAME},1.3.6.1.2.1.2.2.1.2,{#IFALIAS},1.3.6.1.2.1.31.1.1.1.18,{#IFTYPE},1.3.6.1.2.1.2.2.1.3]'
+          key: 'net.if.discovery'
+          delay: 1h
+          description: 'Discovery of network interfaces using IF-MIB'
+          item_prototypes:
+            - uuid: b8f119d400ee4f528a0df39be518baad
+              name: 'Interface {#IFNAME}: Description'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.2.{#SNMPINDEX}'
+              key: 'net.if.descr[{#SNMPINDEX}]'
+              delay: 1h
+              history: 7d
+              trends: '0'
+              value_type: CHAR
+              description: 'Interface description'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: 64034498a37b434d8543d9e169cb1c0d
+              name: 'Interface {#IFNAME}: Type'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.3.{#SNMPINDEX}'
+              key: 'net.if.type[{#SNMPINDEX}]'
+              delay: 1h
+              history: 7d
+              trends: '0'
+              value_type: CHAR
+              description: 'Interface type (ethernetCsmacd, softwareLoopback, etc.)'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: c7c9f5c2a6e9453eac4459fc805ce99a
+              name: 'Interface {#IFNAME}: Speed'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.5.{#SNMPINDEX}'
+              key: 'net.if.speed[{#SNMPINDEX}]'
+              delay: 5m
+              history: 7d
+              trends: 30d
+              value_type: UNSIGNED
+              units: bps
+              description: 'Interface speed in bits per second'
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: 69f51b3726144912ad47c1275a32745a
+              name: 'Interface {#IFNAME}: MTU'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.4.{#SNMPINDEX}'
+              key: 'net.if.mtu[{#SNMPINDEX}]'
+              delay: 1h
+              history: 7d
+              trends: 30d
+              value_type: UNSIGNED
+              units: B
+              description: 'Maximum transmission unit size in octets'
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: b36effb1929f469db3389205d9aab422
+              name: 'Interface {#IFNAME}: Physical Address'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.6.{#SNMPINDEX}'
+              key: 'net.if.physaddress[{#SNMPINDEX}]'
+              delay: 1h
+              history: 7d
+              trends: '0'
+              value_type: CHAR
+              description: 'Interface physical (MAC) address'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: 1455598da2a24c698436db1ef26f6b68
+              name: 'Interface {#IFNAME}: Last Change'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.9.{#SNMPINDEX}'
+              key: 'net.if.lastchange[{#SNMPINDEX}]'
+              delay: 5m
+              history: 7d
+              trends: '0'
+              value_type: UNSIGNED
+              units: s
+              description: 'Time since the interface entered its current operational state'
+              preprocessing:
+                - type: MULTIPLIER
+                  parameters:
+                    - '0.01'
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: 48d3b4fdc1b44759a21ab18b67a75664
+              name: 'Interface {#IFNAME}: Admin Status'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.7.{#SNMPINDEX}'
+              key: 'net.if.adminstatus[{#SNMPINDEX}]'
+              delay: 5m
+              history: 7d
+              trends: '0'
+              value_type: UNSIGNED
+              description: 'Administrative status (1=up, 2=down, 3=testing)'
+              valuemap:
+                name: 'IF-MIB::ifAdminStatus'
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: 4e2b8a3c5f1d4d6f8b9a2d4c7e1f3a6d
+              name: 'Interface {#IFNAME}: Operational Status'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}'
+              key: 'net.if.operstatus[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: '0'
+              value_type: UNSIGNED
+              description: 'Operational status (1=up, 2=down, 3=testing, 4=unknown, 5=dormant, 6=notPresent, 7=lowerLayerDown)'
+              valuemap:
+                name: 'IF-MIB::ifOperStatus'
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: 5f3c9b4d6a2e4e7a9c1b3e5d9f2a4b8c
+              name: 'Interface {#IFNAME}: Inbound Traffic'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.10.{#SNMPINDEX}'
+              key: 'net.if.in[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 30d
+              value_type: UNSIGNED
+              units: bps
+              description: 'Incoming traffic in bits per second'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: 314017b3acbe4b2b8bd98d6807dad0e5
+              name: 'Interface {#IFNAME}: Inbound Packets'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.11.{#SNMPINDEX}'
+              key: 'net.if.in.pkts[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 30d
+              value_type: UNSIGNED
+              units: pps
+              description: 'Incoming packets per second'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: 1c5e9a7d7fa54fc5aed2c2f9c2c06cb8
+              name: 'Interface {#IFNAME}: Inbound Discards'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.13.{#SNMPINDEX}'
+              key: 'net.if.in.discards[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 30d
+              value_type: UNSIGNED
+              description: 'Number of inbound packets discarded per second'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: f1c0f41d48e34624b7503e8e583e1182
+              name: 'Interface {#IFNAME}: Inbound Errors'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.14.{#SNMPINDEX}'
+              key: 'net.if.in.errors[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 30d
+              value_type: UNSIGNED
+              description: 'Number of inbound packets with errors per second'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: ec3f411351d74356aa4d57117fbec7ca
+              name: 'Interface {#IFNAME}: Outbound Traffic'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.16.{#SNMPINDEX}'
+              key: 'net.if.out[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 30d
+              value_type: UNSIGNED
+              units: bps
+              description: 'Outgoing traffic in bits per second'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: 4b9152a6c33142d5aebfe1f08cf082e7
+              name: 'Interface {#IFNAME}: Outbound Packets'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.17.{#SNMPINDEX}'
+              key: 'net.if.out.pkts[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 30d
+              value_type: UNSIGNED
+              units: pps
+              description: 'Outgoing packets per second'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: 6c2d4454f7144b5cba57b8019488bf3c
+              name: 'Interface {#IFNAME}: Outbound Discards'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.19.{#SNMPINDEX}'
+              key: 'net.if.out.discards[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 30d
+              value_type: UNSIGNED
+              description: 'Number of outbound packets discarded per second'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: 1dabb94bd8664a8d9e52d3c0a1ac286d
+              name: 'Interface {#IFNAME}: Outbound Errors'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.20.{#SNMPINDEX}'
+              key: 'net.if.out.errors[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 30d
+              value_type: UNSIGNED
+              description: 'Number of outbound packets with errors per second'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: 8017c8b2565c4e90893da8cbb9d36145
+              name: 'Interface {#IFNAME}: Multicast Packets In'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.12.{#SNMPINDEX}'
+              key: 'net.if.in.nucastpkts[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 30d
+              value_type: UNSIGNED
+              units: pps
+              description: 'Number of non-unicast (multicast + broadcast) packets received'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: 9e24f81572ce4f9ca36f3d0fb4ae5223
+              name: 'Interface {#IFNAME}: Multicast Packets Out'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.18.{#SNMPINDEX}'
+              key: 'net.if.out.nucastpkts[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 30d
+              value_type: UNSIGNED
+              units: pps
+              description: 'Number of non-unicast (multicast + broadcast) packets sent'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: c02340123b9549889bd96ac382195f65
+              name: 'Interface {#IFNAME}: Unknown Protocols'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.15.{#SNMPINDEX}'
+              key: 'net.if.in.unknownprotos[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 30d
+              value_type: UNSIGNED
+              units: pps
+              description: 'Number of packets received via the interface with unknown or unsupported protocol'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: b4645efe71fd46fd8053ce7c85973714
+              name: 'Interface {#IFNAME}: Output Queue Length'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.21.{#SNMPINDEX}'
+              key: 'net.if.outqlen[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 30d
+              value_type: UNSIGNED
+              description: 'Length of the output packet queue (in packets)'
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+          trigger_prototypes:
+            - uuid: 4b2e8d3e5c1b4a6c8f9d2a7e4c3f1b5e
+              expression: 'last(/HPE Alletra 9000 Storage SNMP/net.if.operstatus[{#SNMPINDEX}])=2 and last(/HPE Alletra 9000 Storage SNMP/net.if.adminstatus[{#SNMPINDEX}])=1'
+              name: 'Interface {#IFNAME}: Link down'
+              priority: WARNING
+              description: 'Interface is administratively up but operationally down'
+              tags:
+                - tag: scope
+                  value: availability
+            - uuid: 5c3f9e4f6d2c4b7d9a1e3b8f5d2c4a6b
+              expression: 'avg(/HPE Alletra 9000 Storage SNMP/net.if.in.errors[{#SNMPINDEX}],5m)>{$IF.ERRORS.WARN:"{#IFNAME}"}'
+              name: 'Interface {#IFNAME}: High input error rate'
+              priority: WARNING
+              description: 'High rate of input errors detected on interface {#IFNAME}'
+              dependencies:
+                - name: 'Interface {#IFNAME}: Link down'
+                  expression: 'last(/HPE Alletra 9000 Storage SNMP/net.if.operstatus[{#SNMPINDEX}])=2 and last(/HPE Alletra 9000 Storage SNMP/net.if.adminstatus[{#SNMPINDEX}])=1'
+              tags:
+                - tag: scope
+                  value: performance
+            - uuid: be9c272f0eb848319748fefeaf7d1518
+              expression: 'avg(/HPE Alletra 9000 Storage SNMP/net.if.out.errors[{#SNMPINDEX}],5m)>{$IF.ERRORS.WARN:"{#IFNAME}"}'
+              name: 'Interface {#IFNAME}: High output error rate'
+              priority: WARNING
+              description: 'High rate of output errors detected on interface {#IFNAME}'
+              dependencies:
+                - name: 'Interface {#IFNAME}: Link down'
+                  expression: 'last(/HPE Alletra 9000 Storage SNMP/net.if.operstatus[{#SNMPINDEX}])=2 and last(/HPE Alletra 9000 Storage SNMP/net.if.adminstatus[{#SNMPINDEX}])=1'
+              tags:
+                - tag: scope
+                  value: performance
+            - uuid: 5f1d403e35eb44fab99c072bc8d74d12
+              expression: 'avg(/HPE Alletra 9000 Storage SNMP/net.if.in.discards[{#SNMPINDEX}],5m)>{$IF.DISCARDS.WARN:"{#IFNAME}"}'
+              name: 'Interface {#IFNAME}: High input discard rate'
+              priority: WARNING
+              description: 'High rate of input packet discards on interface {#IFNAME}'
+              dependencies:
+                - name: 'Interface {#IFNAME}: Link down'
+                  expression: 'last(/HPE Alletra 9000 Storage SNMP/net.if.operstatus[{#SNMPINDEX}])=2 and last(/HPE Alletra 9000 Storage SNMP/net.if.adminstatus[{#SNMPINDEX}])=1'
+              tags:
+                - tag: scope
+                  value: performance
+            - uuid: 302539eec98d4a1f87dfa4a345761e71
+              expression: 'avg(/HPE Alletra 9000 Storage SNMP/net.if.out.discards[{#SNMPINDEX}],5m)>{$IF.DISCARDS.WARN:"{#IFNAME}"}'
+              name: 'Interface {#IFNAME}: High output discard rate'
+              priority: WARNING
+              description: 'High rate of output packet discards on interface {#IFNAME}'
+              dependencies:
+                - name: 'Interface {#IFNAME}: Link down'
+                  expression: 'last(/HPE Alletra 9000 Storage SNMP/net.if.operstatus[{#SNMPINDEX}])=2 and last(/HPE Alletra 9000 Storage SNMP/net.if.adminstatus[{#SNMPINDEX}])=1'
+              tags:
+                - tag: scope
+                  value: performance
+          graph_prototypes:
+            - uuid: 78cc28386c1b4a5088d0071460e0959d
+              name: 'Interface {#IFNAME}: Traffic'
+              graph_items:
+                - color: 1A7C11
+                  item:
+                    host: 'HPE Alletra 9000 Storage SNMP'
+                    key: 'net.if.in[{#SNMPINDEX}]'
+                - sortorder: '1'
+                  color: 2774A4
+                  item:
+                    host: 'HPE Alletra 9000 Storage SNMP'
+                    key: 'net.if.out[{#SNMPINDEX}]'
+            - uuid: 6237f6efb5c84b21937051b4a0ceb3de
+              name: 'Interface {#IFNAME}: Packets'
+              graph_items:
+                - color: 1A7C11
+                  item:
+                    host: 'HPE Alletra 9000 Storage SNMP'
+                    key: 'net.if.in.pkts[{#SNMPINDEX}]'
+                - sortorder: '1'
+                  color: 2774A4
+                  item:
+                    host: 'HPE Alletra 9000 Storage SNMP'
+                    key: 'net.if.out.pkts[{#SNMPINDEX}]'
+            - uuid: afcb76e6275a4ffeaac928a573fb5316
+              name: 'Interface {#IFNAME}: Errors'
+              graph_items:
+                - color: C80000
+                  item:
+                    host: 'HPE Alletra 9000 Storage SNMP'
+                    key: 'net.if.in.errors[{#SNMPINDEX}]'
+                - sortorder: '1'
+                  color: FF8000
+                  item:
+                    host: 'HPE Alletra 9000 Storage SNMP'
+                    key: 'net.if.out.errors[{#SNMPINDEX}]'
+        - uuid: 8fa90b16d6d44146989e7d7dddf64aed
+          name: 'IP Address Discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#IP},1.3.6.1.2.1.4.20.1.1,{#IFINDEX},1.3.6.1.2.1.4.20.1.2,{#NETMASK},1.3.6.1.2.1.4.20.1.3]'
+          key: 'ip.addr.discovery'
+          delay: 1h
+          description: 'Discovery of IP addresses configured on the storage array'
+          item_prototypes:
+            - uuid: 4e2b8a3b5f1e4d6a8c9b2e4d7f1c3b6a
+              name: 'IP Address {#IP}: Interface Index'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.4.20.1.2.{#IP}'
+              key: 'ip.addr.ifindex[{#IP}]'
+              delay: 1h
+              history: 7d
+              trends: '0'
+              value_type: UNSIGNED
+              description: 'Interface index for IP address {#IP}'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              tags:
+                - tag: component
+                  value: network
+                - tag: ip
+                  value: '{#IP}'
+            - uuid: 5f3c9b4c6a2f4e7b9d1c3f5e9a2d4c8b
+              name: 'IP Address {#IP}: Netmask'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.4.20.1.3.{#IP}'
+              key: 'ip.addr.netmask[{#IP}]'
+              delay: 1h
+              history: 7d
+              trends: '0'
+              value_type: CHAR
+              description: 'Subnet mask for IP address {#IP}'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              tags:
+                - tag: component
+                  value: network
+                - tag: ip
+                  value: '{#IP}'
+        - uuid: 1309920f4f16452d902aff99389b19a6
+          name: 'ARP/Neighbor Table Discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#ARP.IP},1.3.6.1.2.1.4.22.1.3,{#ARP.IFINDEX},1.3.6.1.2.1.4.22.1.1,{#ARP.MAC},1.3.6.1.2.1.4.22.1.2]'
+          key: 'arp.discovery'
+          delay: 1h
+          description: 'Discovery of ARP/Neighbor table entries showing MAC-to-IP mappings'
+          item_prototypes:
+            - uuid: abefeec446084223b0dcc3a6375c3c39
+              name: 'ARP Entry {#ARP.IP}: Interface Index'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.4.22.1.1.{#SNMPINDEX}.{#ARP.IP}'
+              key: 'arp.ifindex[{#ARP.IP}]'
+              delay: 1h
+              history: 7d
+              trends: '0'
+              value_type: UNSIGNED
+              description: 'Interface index for ARP entry {#ARP.IP}'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 6h
+              tags:
+                - tag: component
+                  value: network
+                - tag: arp
+                  value: '{#ARP.IP}'
+            - uuid: 7c3d6f2225054267bd353dd8f807c56d
+              name: 'ARP Entry {#ARP.IP}: Physical Address'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.4.22.1.2.{#SNMPINDEX}.{#ARP.IP}'
+              key: 'arp.physaddress[{#ARP.IP}]'
+              delay: 1h
+              history: 7d
+              trends: '0'
+              value_type: CHAR
+              description: 'MAC address for ARP entry {#ARP.IP}'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 6h
+              tags:
+                - tag: component
+                  value: network
+                - tag: arp
+                  value: '{#ARP.IP}'
+            - uuid: fe1e853e6b084bc891344eefabb548cb
+              name: 'ARP Entry {#ARP.IP}: Type'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.4.22.1.4.{#SNMPINDEX}.{#ARP.IP}'
+              key: 'arp.type[{#ARP.IP}]'
+              delay: 1h
+              history: 7d
+              trends: '0'
+              value_type: UNSIGNED
+              description: 'Type of mapping (1=other, 2=invalid, 3=dynamic, 4=static)'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 6h
+              tags:
+                - tag: component
+                  value: network
+                - tag: arp
+                  value: '{#ARP.IP}'
+        - uuid: 0b79de72f98542ec9f3c0f8483801efe
+          name: 'TCP Connection Table Discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#TCP.LOCALADDR},1.3.6.1.2.1.6.13.1.2,{#TCP.LOCALPORT},1.3.6.1.2.1.6.13.1.3,{#TCP.REMADDR},1.3.6.1.2.1.6.13.1.4,{#TCP.REMPORT},1.3.6.1.2.1.6.13.1.5]'
+          key: 'tcp.conn.discovery'
+          delay: 5m
+          description: 'Discovery of active TCP connections'
+          item_prototypes:
+            - uuid: e40cb7af66ab4dd98ac2efcf332dd977
+              name: 'TCP Connection {#TCP.LOCALADDR}:{#TCP.LOCALPORT} -> {#TCP.REMADDR}:{#TCP.REMPORT}: State'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.6.13.1.1.{#TCP.LOCALADDR}.{#TCP.LOCALPORT}.{#TCP.REMADDR}.{#TCP.REMPORT}'
+              key: 'tcp.conn.state[{#TCP.LOCALADDR},{#TCP.LOCALPORT},{#TCP.REMADDR},{#TCP.REMPORT}]'
+              delay: 1m
+              history: 7d
+              trends: '0'
+              value_type: UNSIGNED
+              description: 'TCP connection state'
+              tags:
+                - tag: component
+                  value: tcp
+                - tag: connection
+                  value: '{#TCP.LOCALADDR}:{#TCP.LOCALPORT}'
+        - uuid: c4a92b3b9fc343c8b6cc06a849d7922c
+          name: 'UDP Endpoint Table Discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#UDP.LOCALADDR},1.3.6.1.2.1.7.5.1.1,{#UDP.LOCALPORT},1.3.6.1.2.1.7.5.1.2]'
+          key: 'udp.endpoint.discovery'
+          delay: 5m
+          description: 'Discovery of UDP listening endpoints'
+          item_prototypes:
+            - uuid: 6e0eb8e50bf847a4ba5619d46794c3e5
+              name: 'UDP Endpoint {#UDP.LOCALADDR}:{#UDP.LOCALPORT}: Local Address'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.7.5.1.1.{#UDP.LOCALADDR}.{#UDP.LOCALPORT}'
+              key: 'udp.localaddr[{#UDP.LOCALADDR},{#UDP.LOCALPORT}]'
+              delay: 5m
+              history: 7d
+              trends: '0'
+              value_type: CHAR
+              description: 'UDP local address'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
+              tags:
+                - tag: component
+                  value: udp
+                - tag: endpoint
+                  value: '{#UDP.LOCALADDR}:{#UDP.LOCALPORT}'
+        - uuid: c10d43e7b62b4e35b125dff78ba62fd9
+          name: 'HPE Alletra Alert Discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#ALERT.INDEX},1.3.6.1.4.1.12925.1.7.1.1]'
+          key: 'hpe.alert.discovery'
+          delay: 5m
+          description: 'Discovery of HPE Alletra storage alerts from the alertTable (enterprise MIB 1.3.6.1.4.1.12925.1.7)'
+          item_prototypes:
+            - uuid: e51539802865453cba4ab46244f252fc
+              name: 'Alert {#ALERT.INDEX}: Severity'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.12925.1.7.1.2.{#ALERT.INDEX}'
+              key: 'hpe.alert.severity[{#ALERT.INDEX}]'
+              delay: 1m
+              history: 30d
+              trends: '0'
+              value_type: UNSIGNED
+              description: 'Alert severity: 0=fatal, 1=critical, 2=major, 3=minor, 4=degraded, 5=info, 6=debug'
+              valuemap:
+                name: 'HPE Alletra Alert Severity'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: alert
+                  value: '{#ALERT.INDEX}'
+            - uuid: ae7dd70b141c47c182e237c4f633cda3
+              name: 'Alert {#ALERT.INDEX}: Time Occurred'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.12925.1.7.1.3.{#ALERT.INDEX}'
+              key: 'hpe.alert.time[{#ALERT.INDEX}]'
+              delay: 1m
+              history: 30d
+              trends: '0'
+              value_type: CHAR
+              description: 'Time when the alert occurred (format: DDD mmm dd hh:mm:ss ZZZ yyyy)'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: alert
+                  value: '{#ALERT.INDEX}'
+            - uuid: 67ca666260b44da5a350adce914d68f2
+              name: 'Alert {#ALERT.INDEX}: Node ID'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.12925.1.7.1.4.{#ALERT.INDEX}'
+              key: 'hpe.alert.nodeid[{#ALERT.INDEX}]'
+              delay: 1m
+              history: 30d
+              trends: '0'
+              value_type: UNSIGNED
+              description: 'The node ID where the alert was posted (0-31)'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: alert
+                  value: '{#ALERT.INDEX}'
+            - uuid: d95244c239864b9fbe42de810be37486
+              name: 'Alert {#ALERT.INDEX}: Component'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.12925.1.7.1.5.{#ALERT.INDEX}'
+              key: 'hpe.alert.component[{#ALERT.INDEX}]'
+              delay: 1m
+              history: 30d
+              trends: '0'
+              value_type: CHAR
+              description: 'Component which the alert applies to (power supply, disk, BIOS, cage, etc.)'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: alert
+                  value: '{#ALERT.INDEX}'
+            - uuid: 99db830cc9b345c991c7556a9eaea3a8
+              name: 'Alert {#ALERT.INDEX}: Details'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.12925.1.7.1.6.{#ALERT.INDEX}'
+              key: 'hpe.alert.details[{#ALERT.INDEX}]'
+              delay: 1m
+              history: 30d
+              trends: '0'
+              value_type: TEXT
+              description: 'Detailed description of the alert including disk number, cage number, etc.'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: alert
+                  value: '{#ALERT.INDEX}'
+            - uuid: 638bfc71d10040dba7c95c86b833e97a
+              name: 'Alert {#ALERT.INDEX}: Alert ID'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.12925.1.7.1.7.{#ALERT.INDEX}'
+              key: 'hpe.alert.id[{#ALERT.INDEX}]'
+              delay: 1m
+              history: 30d
+              trends: '0'
+              value_type: UNSIGNED
+              description: 'Unique ID that identifies the instance of this alert'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: alert
+                  value: '{#ALERT.INDEX}'
+            - uuid: fe971205462f4e23ac0fae6850eb191d
+              name: 'Alert {#ALERT.INDEX}: Message Code'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.12925.1.7.1.8.{#ALERT.INDEX}'
+              key: 'hpe.alert.messagecode[{#ALERT.INDEX}]'
+              delay: 1m
+              history: 30d
+              trends: '0'
+              value_type: UNSIGNED
+              description: 'Message code for the alert type (shown in CLI showalert and GUI Alerts Details)'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: alert
+                  value: '{#ALERT.INDEX}'
+            - uuid: a025cf9a182d41f599cf4848448c202e
+              name: 'Alert {#ALERT.INDEX}: State'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.12925.1.7.1.9.{#ALERT.INDEX}'
+              key: 'hpe.alert.state[{#ALERT.INDEX}]'
+              delay: 1m
+              history: 30d
+              trends: '0'
+              value_type: UNSIGNED
+              description: 'Alert state: 0=undefined, 1=new, 2=acknowledged, 3=fixed, 4=removed, 5=autofixed'
+              valuemap:
+                name: 'HPE Alletra Alert State'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: alert
+                  value: '{#ALERT.INDEX}'
+            - uuid: 853b80d584e84aa3b3ba439487a6ccbd
+              name: 'Alert {#ALERT.INDEX}: Serial Number'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.12925.1.7.1.10.{#ALERT.INDEX}'
+              key: 'hpe.alert.serialnumber[{#ALERT.INDEX}]'
+              delay: 1m
+              history: 30d
+              trends: '0'
+              value_type: CHAR
+              description: 'Serial number of the HPE Alletra system that generated the alert'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: alert
+                  value: '{#ALERT.INDEX}'
+          trigger_prototypes:
+            - uuid: bda5d873d4d64a4d982c6e2747d1e844
+              expression: 'last(/HPE Alletra 9000 Storage SNMP/hpe.alert.severity[{#ALERT.INDEX}])<=1'
+              name: 'HPE Alletra Alert {#ALERT.INDEX}: Critical or Fatal'
+              priority: HIGH
+              description: 'Critical (1) or Fatal (0) alert detected on HPE Alletra storage'
+              tags:
+                - tag: scope
+                  value: performance
+      macros:
+        - macro: '{$SNMP_COMMUNITY}'
+          value: public
+          description: 'SNMP community string for authentication'
+        - macro: '{$IF.ERRORS.WARN}'
+          value: '2'
+          description: 'Warning threshold for interface errors per second'
+        - macro: '{$IF.DISCARDS.WARN}'
+          value: '2'
+          description: 'Warning threshold for interface discards per second'
+        - macro: '{$TCP.RETRANS.WARN}'
+          value: '10'
+          description: 'Warning threshold for TCP retransmissions per second'
+        - macro: '{$SNMP.BADCOMMUNITY.WARN}'
+          value: '1'
+          description: 'Warning threshold for SNMP bad community names per second'
+        - macro: '{$TCP.ESTAB.RESETS.WARN}'
+          value: '5'
+          description: 'Warning threshold for TCP established connection resets per second'
+        - macro: '{$TCP.ERRORS.WARN}'
+          value: '2'
+          description: 'Warning threshold for TCP errors per second'
+        - macro: '{$IP.ERRORS.WARN}'
+          value: '2'
+          description: 'Warning threshold for IP errors per second'
+        - macro: '{$UDP.NOPORTS.WARN}'
+          value: '10'
+          description: 'Warning threshold for UDP no port errors per second'
+      valuemaps:
+        - uuid: 873c9fa11453483e91a7f3ae794a89e5
+          name: 'IF-MIB::ifAdminStatus'
+          mappings:
+            - value: '1'
+              newvalue: up
+            - value: '2'
+              newvalue: down
+            - value: '3'
+              newvalue: testing
+        - uuid: 010dd05a1db34eb49b7ab709122cb5a6
+          name: 'IF-MIB::ifOperStatus'
+          mappings:
+            - value: '1'
+              newvalue: up
+            - value: '2'
+              newvalue: down
+            - value: '3'
+              newvalue: testing
+            - value: '4'
+              newvalue: unknown
+            - value: '5'
+              newvalue: dormant
+            - value: '6'
+              newvalue: notPresent
+            - value: '7'
+              newvalue: lowerLayerDown
+        - uuid: 5979c3b8e32d48d3adaf04e1b59703f8
+          name: 'HPE Alletra Alert Severity'
+          mappings:
+            - value: '0'
+              newvalue: Fatal
+            - value: '1'
+              newvalue: Critical
+            - value: '2'
+              newvalue: Major
+            - value: '3'
+              newvalue: Minor
+            - value: '4'
+              newvalue: Degraded
+            - value: '5'
+              newvalue: Info
+            - value: '6'
+              newvalue: Debug
+        - uuid: a7f3d91e8c4b46d2a9e5f7b3c1d8e6a2
+          name: 'HPE Alletra Alert State'
+          mappings:
+            - value: '0'
+              newvalue: Undefined
+            - value: '1'
+              newvalue: New
+            - value: '2'
+              newvalue: Acknowledged
+            - value: '3'
+              newvalue: Fixed
+            - value: '4'
+              newvalue: Removed
+            - value: '5'
+              newvalue: Autofixed
